@@ -4,7 +4,7 @@ import { setTitle } from '../app.js';
 import { registerPatient } from './forms.js';
 
 export async function render({ query, user }) {
-  setTitle('Patients', query.q ? `Search: “${query.q}”` : 'Directory');
+  setTitle('Patients', query.q ? `Search: "${query.q}"` : 'Directory');
   const { patients } = await api(`/patients${query.q ? `?q=${encodeURIComponent(query.q)}` : ''}`);
   const canRegister = user.role !== 'Lab Technician';
 
@@ -17,11 +17,11 @@ export async function render({ query, user }) {
     counter.textContent = `${rows.length} patient${rows.length === 1 ? '' : 's'}`;
     tbody.replaceChildren(...(rows.length ? rows.map((p) =>
       h('tr', { class: 'clickable', tabindex: 0, onclick: () => open(p), onkeydown: (e) => { if (e.key === 'Enter') open(p); } },
-        h('td', null, h('div', { class: 'person' }, avatar(p.full_name), h('div', null, h('b', null, p.full_name), h('span', null, p.city || '—')))),
+        h('td', null, h('div', { class: 'person' }, avatar(p.full_name), h('div', null, h('b', null, p.full_name), h('span', null, p.city || '-')))),
         h('td', null, h('span', { class: 'code-chip' }, p.patient_code)),
         h('td', null, `${p.age} y · ${p.gender}`),
-        h('td', null, p.blood_group ? badge(p.blood_group, 'outline', 'drop') : h('span', { class: 'muted' }, '—')),
-        h('td', { class: 'muted' }, p.hospital_name || '—'),
+        h('td', null, p.blood_group ? badge(p.blood_group, 'outline', 'drop') : h('span', { class: 'muted' }, '-')),
+        h('td', { class: 'muted' }, p.hospital_name || '-'),
         h('td', { class: 'muted' }, p.last_visit ? fmtDate(p.last_visit) : 'No visits'),
         h('td', null, user.role === 'Admin' ? badge('Demographics only', 'outline')
           : p.has_access ? badge('Consent active', 'good', 'unlock') : badge('Locked', '', 'lock')),

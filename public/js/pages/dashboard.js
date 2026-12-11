@@ -39,7 +39,7 @@ export async function render({ user, refresh }) {
 
   const todayCount = appts?.appointments.filter((a) => a.status === 'Scheduled').length;
   const hero = h('section', { class: 'hero' }, heroArt(),
-    h('h2', null, user.role === 'Admin' ? `${greeting()} — network overview` : `${greeting()}, ${user.role === 'Doctor' ? 'Dr. ' : ''}${first}`),
+    h('h2', null, user.role === 'Admin' ? `${greeting()}, here is the network overview` : `${greeting()}, ${user.role === 'Doctor' ? 'Dr. ' : ''}${first}`),
     h('p', null, user.role === 'Admin'
       ? 'Here is how the network is doing. All analytics are de-identified.'
       : `You have ${todayCount || 'no'} appointment${todayCount === 1 ? '' : 's'} today at ${user.hospital_name}.`),
@@ -70,7 +70,7 @@ export async function render({ user, refresh }) {
           h('div', { class: 'grow' }, h('b', null, a.patient_name), h('div', { class: 'small muted' }, `${a.patient_code} · ${a.age}y ${a.gender} · ${a.reason || 'Consultation'}`)),
           user.role !== 'Doctor' ? h('span', { class: 'small muted' }, a.doctor_name) : null,
           statusBadge(a.status))))
-      : emptyState('calendar', 'No appointments today', 'Enjoy the quiet — or book one from the button above.');
+      : emptyState('calendar', 'No appointments today', 'Book one using the button above.');
     const schedule = card({ title: 'Today\'s schedule', sub: new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()),
       actions: h('a', { class: 'btn sm ghost', href: '#/appointments' }, 'All appointments', icon('chevron', 14)), body: list, bodyCls: null });
     schedule.querySelector('.list, .empty')?.style.setProperty('margin-top', '12px');
@@ -127,7 +127,7 @@ export async function render({ user, refresh }) {
         h('thead', null, h('tr', null, h('th', null, 'Patient ID'), h('th', null, 'Test'), h('th', { class: 'num' }, 'Value'), h('th', null, 'Flag'), h('th', null, 'When'))),
         h('tbody', null, summary.recent_abnormal.map((r) => h('tr', null,
           h('td', null, h('span', { class: 'code-chip' }, r.patient_code)), h('td', null, r.test),
-          h('td', { class: 'num' }, `${r.value_numeric ?? '—'} `, h('span', { class: 'muted small' }, r.unit || '')),
+          h('td', { class: 'num' }, `${r.value_numeric ?? '-'} `, h('span', { class: 'muted small' }, r.unit || '')),
           h('td', null, flagBadge(r.flag)), h('td', { class: 'muted small' }, timeAgo(r.resulted_at)))))))
       : emptyState('check', 'No abnormal results');
 
@@ -138,7 +138,7 @@ export async function render({ user, refresh }) {
       h('div', { class: 'grid g-2' },
         card({ title: 'Visits per week', sub: 'Last 12 weeks', actions: visitsViz.control, body: visitsViz.node }),
         card({ title: 'Patients by age & gender', sub: 'Current registered population', actions: ageViz.control, body: ageViz.node })),
-      card({ title: 'Latest abnormal lab results', sub: 'De-identified — open the patient to see details (consent required)', body: abnormal, bodyCls: 'card-body' }),
+      card({ title: 'Latest abnormal lab results', sub: 'De-identified. Open the patient to see details (consent required).', body: abnormal, bodyCls: 'card-body' }),
     );
   }
   return page;

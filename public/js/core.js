@@ -150,7 +150,7 @@ export function modal({ title, subtitle, body, submitLabel = 'Save', onSubmit, w
       err.textContent = '';
       submit.disabled = true;
       const label = submit.textContent;
-      submit.textContent = 'Saving…';
+      submit.textContent = 'Saving...';
       try {
         const result = await onSubmit(form);
         close(result ?? true);
@@ -203,11 +203,11 @@ export function select(name, options, attrs = {}) {
 const dtf = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const tf = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit' });
 const dtt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-export const fmtDate = (d) => (d ? dtf.format(new Date(d)) : '—');
-export const fmtTime = (d) => (d ? tf.format(new Date(d)) : '—');
-export const fmtDateTime = (d) => (d ? dtt.format(new Date(d)) : '—');
+export const fmtDate = (d) => (d ? dtf.format(new Date(d)) : '-');
+export const fmtTime = (d) => (d ? tf.format(new Date(d)) : '-');
+export const fmtDateTime = (d) => (d ? dtt.format(new Date(d)) : '-');
 export function timeAgo(d) {
-  if (!d) return '—';
+  if (!d) return '-';
   const sec = (Date.now() - new Date(d).getTime()) / 1000;
   const fut = sec < 0, a = Math.abs(sec);
   const [v, u] = a < 60 ? [Math.round(a), 'sec'] : a < 3600 ? [Math.round(a / 60), 'min'] : a < 86400 ? [Math.round(a / 3600), 'hr'] : [Math.round(a / 86400), 'day'];

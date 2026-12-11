@@ -82,7 +82,7 @@ export function hbarChart({ data, color = COLORS[0], unit = '', ariaLabel }) {
     data.forEach((d, i) => {
       const y = top + i * rowH + (rowH - bar) / 2;
       const w = Math.max(d.value > 0 ? 3 : 0, (d.value / max) * plotW);
-      const label = d.label.length > 28 ? d.label.slice(0, 27) + '…' : d.label;
+      const label = d.label.length > 28 ? d.label.slice(0, 27) + '...' : d.label;
       svg.append(s('text', { class: 'label-text', x: labelW - 10, y: y + bar / 2 + 4, 'text-anchor': 'end' }, label));
       const mark = s('path', { class: 'mark', d: barPath(labelW, y, w, bar, 'right'), fill: d.color || color });
       svg.append(mark);
@@ -136,7 +136,7 @@ export function columnChart({ data, color = COLORS[0], unit = '', ariaLabel, hei
   });
 }
 
-// ---------- Grouped columns (2–3 series) ----------
+// ---------- Grouped columns (2 or 3 series) ----------
 export function groupedColumns({ categories, series, unit = '', ariaLabel, height = 230 }) {
   const wrap = h('div', { class: 'stack' });
   const legend = h('div', { class: 'legend' }, series.map((se, i) => h('span', null, h('i', { style: { background: se.color || COLORS[i] } }), se.name)));

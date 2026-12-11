@@ -8,18 +8,18 @@ const scopeTags = (scope) => h('div', { class: 'scope-tags' }, scope.map((s) => 
 async function grantConsent() {
   const lk = await App.lookups();
   const people = [
-    ...lk.doctors.map((d) => [d.user_id, `${d.full_name} — ${d.specialization}, ${d.hospital_name || ''}`]),
-    ...lk.clinical_staff.map((s) => [s.user_id, `${s.full_name} — ${s.role}, ${s.hospital_name || ''}`]),
+    ...lk.doctors.map((d) => [d.user_id, `${d.full_name} (${d.specialization}), ${d.hospital_name || ''}`]),
+    ...lk.clinical_staff.map((s) => [s.user_id, `${s.full_name} (${s.role}), ${s.hospital_name || ''}`]),
   ];
   const granteeSlot = h('div');
   const setType = (t) => granteeSlot.replaceChildren(field(t === 'hospital' ? 'Hospital' : 'Doctor / staff member',
-    select('grantee_id', t === 'hospital' ? lk.hospitals.map((x) => [x.hospital_id, `${x.name}${x.city ? ', ' + x.city : ''}`]) : people, { placeholder: 'Choose…', required: true })));
+    select('grantee_id', t === 'hospital' ? lk.hospitals.map((x) => [x.hospital_id, `${x.name}${x.city ? ', ' + x.city : ''}`]) : people, { placeholder: 'Choose...', required: true })));
   setType('hospital');
   const typeSel = select('grantee_type', [['hospital', 'A whole hospital (care team)'], ['person', 'A specific doctor or staff member']], { onchange: (e) => setType(e.target.value) });
 
   return modal({
     title: 'Grant access to my records',
-    subtitle: 'You can revoke this at any time. Every use is shown in “Who viewed my data”.',
+    subtitle: 'You can revoke this at any time. Every use is shown in "Who viewed my data".',
     wide: true, submitLabel: 'Grant access',
     body: h('div', { class: 'stack' },
       h('div', { class: 'form-grid' }, field('Give access to', typeSel), granteeSlot,

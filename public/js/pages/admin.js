@@ -14,7 +14,7 @@ async function addUser() {
     return select('department_id', (hosp?.departments || []).map((d) => [d.department_id, d.name]), { placeholder: 'Department (optional)' });
   }
   function drawExtra(role) {
-    hospitalSel = select('hospital_id', lk.hospitals.map((x) => [x.hospital_id, x.name]), { placeholder: 'Choose hospital…', required: true });
+    hospitalSel = select('hospital_id', lk.hospitals.map((x) => [x.hospital_id, x.name]), { placeholder: 'Choose hospital...', required: true });
     const dept = h('div', null, field('Department', deptSelect()));
     hospitalSel.addEventListener('change', () => dept.replaceChildren(field('Department', deptSelect())));
     const parts = [];
@@ -72,8 +72,8 @@ export async function renderUsers({ refresh }) {
     tbody.replaceChildren(...rows.map((u) => h('tr', { style: { opacity: u.is_active ? 1 : 0.55 } },
       h('td', null, h('div', { class: 'person' }, avatar(u.full_name), h('div', null, h('b', null, u.full_name), h('span', null, u.email)))),
       h('td', null, badge(u.role, ROLE_KIND[u.role])),
-      h('td', null, u.title || (u.patient_code ? h('span', { class: 'code-chip' }, u.patient_code) : h('span', { class: 'muted' }, '—'))),
-      h('td', { class: 'muted' }, u.hospital_name || '—'),
+      h('td', null, u.title || (u.patient_code ? h('span', { class: 'code-chip' }, u.patient_code) : h('span', { class: 'muted' }, '-'))),
+      h('td', { class: 'muted' }, u.hospital_name || '-'),
       h('td', { class: 'muted small' }, u.last_login_at ? timeAgo(u.last_login_at) : 'Never'),
       h('td', null, u.is_active ? badge('Active', 'good', 'check') : badge('Inactive', '', 'lock')),
       h('td', { class: 'num' }, u.user_id === App.user.user_id ? h('span', { class: 'muted small' }, 'You')
@@ -118,14 +118,14 @@ export async function renderHospitals({ refresh }) {
     hospitals.length ? h('div', { class: 'grid g-2' }, hospitals.map((x) => card({
       body: h('div', { class: 'stack' },
         h('div', { class: 'row' }, h('span', { class: 'tile-ic lg' }, icon('building', 22)),
-          h('div', { style: { flex: 1 } }, h('h3', { style: { fontSize: '16px' } }, x.name), h('div', { class: 'small muted' }, [x.city, x.state].filter(Boolean).join(', ') || '—')),
+          h('div', { style: { flex: 1 } }, h('h3', { style: { fontSize: '16px' } }, x.name), h('div', { class: 'small muted' }, [x.city, x.state].filter(Boolean).join(', ') || '-')),
           x.is_active ? badge('Connected', 'good', 'check') : badge('Inactive')),
         h('div', { class: 'grid g-3', style: { gap: '10px' } },
           h('div', { class: 'vital' }, h('span', null, 'Patients'), h('b', null, x.patient_count)),
           h('div', { class: 'vital' }, h('span', null, 'Staff'), h('b', null, x.staff_count)),
           h('div', { class: 'vital' }, h('span', null, 'Departments'), h('b', null, x.departments?.length || 0))),
         h('div', { class: 'scope-tags' }, (x.departments || []).map((d) => badge(d.name, 'outline'))),
-        h('dl', { class: 'kv' }, h('dt', null, 'Registration'), h('dd', null, x.registration_no || '—'), h('dt', null, 'Contact'), h('dd', null, [x.phone, x.email].filter(Boolean).join(' · ') || '—'),
+        h('dl', { class: 'kv' }, h('dt', null, 'Registration'), h('dd', null, x.registration_no || '-'), h('dt', null, 'Contact'), h('dd', null, [x.phone, x.email].filter(Boolean).join(' · ') || '-'),
           h('dt', null, 'Joined'), h('dd', null, fmtDate(x.created_at)))),
     }))) : card({ body: emptyState('building', 'No hospitals yet') }));
 }

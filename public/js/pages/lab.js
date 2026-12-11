@@ -55,7 +55,7 @@ export async function render({ user, query, refresh }) {
       h('td', null, statusBadge(o.status)),
       h('td', null, o.status === 'Completed'
         ? h('div', { class: 'row' }, h('span', { class: 'tnum', style: { fontWeight: 600 } }, o.value_numeric ?? o.value_text, ' ', h('span', { class: 'muted small' }, o.unit || '')), flagBadge(o.flag))
-        : h('span', { class: 'muted small' }, o.ref_low !== null ? `ref ${o.ref_low}–${o.ref_high} ${o.unit || ''}` : '—')),
+        : h('span', { class: 'muted small' }, o.ref_low !== null ? `ref ${o.ref_low}-${o.ref_high} ${o.unit || ''}` : '-')),
       h('td', { class: 'num' }, actions(o)))))))
     : emptyState('flask', status === 'open' ? 'Worklist is clear' : 'No orders in this view', status === 'open' ? 'New orders from doctors appear here automatically.' : null);
 

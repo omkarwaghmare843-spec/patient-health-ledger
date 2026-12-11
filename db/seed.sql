@@ -1,5 +1,5 @@
 -- =====================================================================
--- DEMO DATA ONLY — fictional people. Never load real patient data here.
+-- DEMO DATA ONLY: fictional people. Never load real patient data here.
 -- {{DEMO_PASSWORD_HASH}} is replaced by db/migrate.js with a bcrypt hash
 -- of the demo password (default: Demo@1234).
 -- =====================================================================
@@ -161,7 +161,7 @@ SELECT patient_id, registered_at_hospital, 'Treatment', ARRAY['ALL'], 'Granted',
 FROM patients
 WHERE patient_id::text NOT LIKE 'f0000000%' AND random() < 0.8;
 
--- 1–3 visits each over the last 90 days
+-- 1 to 3 visits each over the last 90 days
 INSERT INTO encounters (patient_id, doctor_id, hospital_id, encounter_type, chief_complaint,
                         temperature_c, pulse_bpm, bp_systolic, bp_diastolic, spo2_percent, weight_kg, height_cm,
                         started_at, ended_at)

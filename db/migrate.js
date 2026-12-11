@@ -1,7 +1,7 @@
 // Creates all 21 tables (db/schema.sql) and loads demo data (db/seed.sql).
 //   npm run db:setup          -> schema + demo data
 //   npm run db:schema         -> schema only (empty tables)
-// WARNING: drops and recreates the "ledger" schema — all data in it is erased.
+// WARNING: drops and recreates the "ledger" schema. All data in it is erased.
 const fs = require('fs');
 const path = require('path');
 const { Client } = require('pg');

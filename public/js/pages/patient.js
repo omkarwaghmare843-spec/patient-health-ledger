@@ -66,7 +66,7 @@ export async function render({ params, user, refresh, self = false }) {
         c.scope.includes('ALL') ? 'full record' : c.scope.map((x) => SCOPE_LABELS[x] || x).join(', '), ` · expires ${timeAgo(c.expires_at)}`),
       !fullAccess && clinical ? h('button', { class: 'btn sm', style: { marginLeft: 'auto' }, onclick: after(() => forms.requestConsent(p)) }, 'Request more access') : null);
   } else {
-    accessStrip = h('div', { class: 'access-strip' }, icon('lock', 16), 'No active consent — clinical sections are locked. Every view of this page is still logged.');
+    accessStrip = h('div', { class: 'access-strip' }, icon('lock', 16), 'No active consent, so clinical sections are locked. Every view of this page is still logged.');
   }
   header.append(accessStrip);
 
@@ -103,7 +103,7 @@ export async function render({ params, user, refresh, self = false }) {
     const bmi = weight && height ? (weight.value / ((height.value / 100) ** 2)).toFixed(1) : null;
     const newest = all.filter(Boolean).map((x) => x.at).sort().pop();
     const v = (ic, label, item, unit) => h('div', { class: 'vital', title: item ? `Recorded ${fmtDateTime(item.at)}` : 'Not recorded' },
-      h('span', null, icon(ic, 13), label), h('b', null, item?.value ?? '—', ' ', item ? h('small', null, unit) : null),
+      h('span', null, icon(ic, 13), label), h('b', null, item?.value ?? '-', ' ', item ? h('small', null, unit) : null),
       item ? h('small', null, timeAgo(item.at)) : null);
     return h('div', { class: 'stack' },
       h('div', { class: 'small muted' }, `Latest reading of each vital · last updated ${fmtDateTime(newest)}`),
@@ -135,7 +135,7 @@ export async function render({ params, user, refresh, self = false }) {
       actions: canEdit ? [user.role === 'Doctor' ? h('button', { class: 'btn sm ghost', onclick: after(() => forms.addHistory(id)) }, icon('plus', 14), 'History') : null,
         h('button', { class: 'btn sm ghost', onclick: after(() => forms.addAllergy(id)) }, icon('plus', 14), 'Allergy')] : null,
       body: h('div', { class: 'stack' },
-        record.allergies?.length ? h('div', { class: 'row wrap' }, record.allergies.map((a) => badge(`${a.allergen} — ${a.reaction || 'reaction n/a'} (${a.severity || '?'})`, 'crit', 'alert')))
+        record.allergies?.length ? h('div', { class: 'row wrap' }, record.allergies.map((a) => badge(`${a.allergen}: ${a.reaction || 'reaction n/a'} (${a.severity || '?'})`, 'crit', 'alert')))
           : h('div', { class: 'small muted' }, 'No known allergies'),
         h('div', { class: 'divider' }),
         record.history.length ? h('dl', { class: 'kv' }, record.history.flatMap((x) => [h('dt', null, x.history_type), h('dd', null, x.condition_name, x.since_date ? h('span', { class: 'muted small' }, ` · since ${fmtDate(x.since_date)}`) : null)]))
@@ -189,8 +189,8 @@ export async function render({ params, user, refresh, self = false }) {
           h('thead', null, h('tr', null, ['Medicine', 'Dosage', 'Frequency', 'Days', 'Instructions'].map((t) => h('th', null, t)))),
           h('tbody', null, rx.items.map((i) => h('tr', null,
             h('td', null, h('b', null, i.medication), h('div', { class: 'small muted' }, [i.brand, i.strength, i.form].filter(Boolean).join(' · '))),
-            h('td', null, i.dosage), h('td', null, h('span', { class: 'code-chip' }, i.frequency)), h('td', { class: 'tnum' }, i.duration_days ?? '—'),
-            h('td', { class: 'muted' }, i.instructions || '—')))))),
+            h('td', null, i.dosage), h('td', null, h('span', { class: 'code-chip' }, i.frequency)), h('td', { class: 'tnum' }, i.duration_days ?? '-'),
+            h('td', { class: 'muted' }, i.instructions || '-')))))),
         rx.advice ? h('div', { class: 'card-body' }, h('div', { class: 'hl' }, h('b', null, 'Advice: '), rx.advice)) : null),
     })));
   }
@@ -202,9 +202,9 @@ export async function render({ params, user, refresh, self = false }) {
       h('thead', null, h('tr', null, h('th', null, 'Test'), h('th', { class: 'num' }, 'Result'), h('th', null, 'Reference'), h('th', null, 'Flag'), h('th', null, 'Status'), h('th', null, 'Date'))),
       h('tbody', null, record.labs.map((l) => h('tr', null,
         h('td', null, h('b', null, l.test_name), h('div', { class: 'small muted' }, `${l.code} · ${l.priority}`)),
-        h('td', { class: 'num' }, l.value_numeric ?? l.value_text ?? '—', ' ', h('span', { class: 'muted small' }, l.unit || '')),
-        h('td', { class: 'ref' }, l.ref_low !== null ? `${l.ref_low} – ${l.ref_high}` : '—'),
-        h('td', null, l.status === 'Completed' ? flagBadge(l.flag) : '—'),
+        h('td', { class: 'num' }, l.value_numeric ?? l.value_text ?? '-', ' ', h('span', { class: 'muted small' }, l.unit || '')),
+        h('td', { class: 'ref' }, l.ref_low !== null ? `${l.ref_low} - ${l.ref_high}` : '-'),
+        h('td', null, l.status === 'Completed' ? flagBadge(l.flag) : '-'),
         h('td', null, statusBadge(l.status)),
         h('td', { class: 'muted small' }, fmtDate(l.resulted_at || l.ordered_at))))))) });
   }

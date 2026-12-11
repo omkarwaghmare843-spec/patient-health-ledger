@@ -9,7 +9,7 @@ export async function registerPatient() {
   const body = h('div', { class: 'form-grid' },
     field('Full name', input('full_name', { required: true, placeholder: 'e.g. Ananya Kulkarni' }), null, 'full'),
     field('Date of birth', input('date_of_birth', { type: 'date', max: today(), required: true })),
-    field('Gender', select('gender', ['Female', 'Male', 'Other'], { placeholder: 'Select…', required: true })),
+    field('Gender', select('gender', ['Female', 'Male', 'Other'], { placeholder: 'Select...', required: true })),
     field('Blood group', select('blood_group', ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], { placeholder: 'Unknown' })),
     field('Phone', input('phone', { type: 'tel', placeholder: '98xxxxxxxx' })),
     field('City', input('city', { placeholder: 'Pune' })),
@@ -33,7 +33,7 @@ export async function registerPatient() {
 
 // ---------- Patient picker (search-as-you-type) ----------
 function patientPicker(name = 'patient_id') {
-  const sel = h('select', { class: 'input', name, required: true }, h('option', { value: '' }, 'Type to search…'));
+  const sel = h('select', { class: 'input', name, required: true }, h('option', { value: '' }, 'Type to search...'));
   let timer;
   const q = h('input', {
     class: 'input', placeholder: 'Search name or PHL-ID', autocomplete: 'off',
@@ -41,7 +41,7 @@ function patientPicker(name = 'patient_id') {
       clearTimeout(timer);
       timer = setTimeout(async () => {
         const { patients } = await api(`/patients?q=${encodeURIComponent(q.value.trim())}`);
-        sel.replaceChildren(h('option', { value: '' }, patients.length ? `${patients.length} found — choose…` : 'No match'),
+        sel.replaceChildren(h('option', { value: '' }, patients.length ? `${patients.length} found, choose one` : 'No match'),
           ...patients.map((p) => h('option', { value: p.patient_id }, `${p.full_name} · ${p.patient_code} · ${p.age}y ${p.gender[0]}`)));
         if (patients.length === 1) sel.value = patients[0].patient_id;
       }, 250);
@@ -61,10 +61,10 @@ export async function bookAppointment({ patient } = {}) {
     u.role === 'Patient' ? null
       : patient ? h('div', { class: 'full hl' }, `Patient: ${patient.full_name} · ${patient.patient_code}`, h('input', { type: 'hidden', name: 'patient_id', value: patient.patient_id }))
         : field('Patient', patientPicker(), null, 'full'),
-    field('Doctor', select('doctor_id', lk.doctors.map((d) => [d.doctor_id, `${d.full_name} — ${d.specialization}`]),
-      { placeholder: 'Select doctor…', required: true, value: u.role === 'Doctor' ? u.doctor_id : undefined }), null, 'full'),
+    field('Doctor', select('doctor_id', lk.doctors.map((d) => [d.doctor_id, `${d.full_name} (${d.specialization})`]),
+      { placeholder: 'Select doctor...', required: true, value: u.role === 'Doctor' ? u.doctor_id : undefined }), null, 'full'),
     field('Date & time', input('scheduled_at', { type: 'datetime-local', value: local, required: true })),
-    field('Reason', input('reason', { placeholder: 'Follow-up, fever…' })));
+    field('Reason', input('reason', { placeholder: 'Follow-up, fever...' })));
   return modal({
     title: 'Book appointment', body, submitLabel: 'Book',
     onSubmit: async (form) => {
@@ -104,7 +104,7 @@ export async function newEncounter(patientId) {
     isDoctor ? h('div', { class: 'row between' }, h('div', { class: 'nav-label', style: { padding: 0 } }, 'Diagnoses'),
       h('button', { class: 'btn sm ghost', type: 'button', onclick: addDx }, icon('plus', 14), 'Add diagnosis')) : null,
     isDoctor ? dxRows : null,
-    field('Clinical notes', textarea('notes', { placeholder: 'Examination findings, plan…' })));
+    field('Clinical notes', textarea('notes', { placeholder: 'Examination findings, plan...' })));
 
   return modal({
     title: isDoctor ? 'Record visit & diagnosis' : 'Record vitals', body, wide: true, submitLabel: 'Save visit',
@@ -129,7 +129,7 @@ export async function prescribe(patientId) {
   const medOptions = () => lk.medications.map((m) => [m.medication_id, `${m.generic_name}${m.brand_name ? ` (${m.brand_name})` : ''} ${m.strength} ${m.form}`]);
   const addRow = () => {
     const row = h('div', { class: 'rx-item', dataset: { rx: '1' } },
-      field('Medicine', h('select', { class: 'input', dataset: { k: 'medication_id' } }, h('option', { value: '' }, 'Select…'), medOptions().map(([v, l]) => h('option', { value: v }, l)))),
+      field('Medicine', h('select', { class: 'input', dataset: { k: 'medication_id' } }, h('option', { value: '' }, 'Select...'), medOptions().map(([v, l]) => h('option', { value: v }, l)))),
       field('Dosage', h('input', { class: 'input', value: '1 tablet', dataset: { k: 'dosage' } })),
       field('Frequency', h('select', { class: 'input', dataset: { k: 'frequency' } }, ['1-0-1', '1-0-0', '0-0-1', '1-1-1', '0-1-0', 'SOS'].map((f) => h('option', null, f)))),
       field('Days', h('input', { class: 'input', type: 'number', value: 5, min: 1, dataset: { k: 'duration_days' } })),
@@ -156,7 +156,7 @@ export async function prescribe(patientId) {
 
   const body = h('div', { class: 'stack' }, rows,
     h('button', { class: 'btn sm ghost', type: 'button', style: { justifySelf: 'start' }, onclick: addRow }, icon('plus', 14), 'Add another medicine'),
-    newMed, field('Advice', textarea('advice', { placeholder: 'Diet, rest, follow-up in 1 week…' })));
+    newMed, field('Advice', textarea('advice', { placeholder: 'Diet, rest, follow-up in 1 week...' })));
 
   return modal({
     title: 'New prescription', subtitle: 'Attached to today\'s visit (created automatically if needed).', body, wide: true, submitLabel: 'Issue prescription',
@@ -180,7 +180,7 @@ export async function orderLab(patientId) {
   const body = h('div', { class: 'stack' },
     h('div', { class: 'grid g-2', style: { gap: '8px' } }, lk.lab_tests.map((t) =>
       h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'test_type_ids', value: t.test_type_id, dataset: { group: '1' } }),
-        h('div', null, h('b', null, t.name), h('span', null, `${t.code} · ${t.sample_type || ''}${t.ref_low !== null ? ` · ref ${t.ref_low}–${t.ref_high} ${t.unit || ''}` : ''}`))))),
+        h('div', null, h('b', null, t.name), h('span', null, `${t.code} · ${t.sample_type || ''}${t.ref_low !== null ? ` · ref ${t.ref_low}-${t.ref_high} ${t.unit || ''}` : ''}`))))),
     field('Priority', select('priority', ['Routine', 'Urgent', 'STAT'])));
   return modal({
     title: 'Order lab tests', body, wide: true, submitLabel: 'Send to lab',
@@ -201,7 +201,7 @@ export function addAllergy(patientId) {
     body: h('div', { class: 'form-grid' },
       field('Allergen', input('allergen', { required: true, placeholder: 'Penicillin' })),
       field('Severity', select('severity', ['Mild', 'Moderate', 'Severe'], { value: 'Moderate' })),
-      field('Reaction', input('reaction', { placeholder: 'Rash, swelling…' }), null, 'full')),
+      field('Reaction', input('reaction', { placeholder: 'Rash, swelling...' }), null, 'full')),
     onSubmit: async (form) => { await api(`/patients/${patientId}/allergies`, { method: 'POST', body: formData(form) }); toast('Allergy recorded'); return true; },
   });
 }
@@ -263,7 +263,7 @@ export function emergencyAccess(patient) {
 // ---------- Lab result entry ----------
 export function enterResult(order) {
   const hasRange = order.ref_low !== null && order.ref_high !== null;
-  const preview = h('div', { class: 'hl' }, hasRange ? `Reference range ${order.ref_low}–${order.ref_high} ${order.unit || ''}` : 'Qualitative test — choose the result below.');
+  const preview = h('div', { class: 'hl' }, hasRange ? `Reference range ${order.ref_low}-${order.ref_high} ${order.unit || ''}` : 'Qualitative test. Choose the result below.');
   const valueInput = input('value_numeric', {
     type: 'number', step: 'any', placeholder: order.unit || 'value', required: hasRange,
     oninput: (e) => {
@@ -271,7 +271,7 @@ export function enterResult(order) {
       if (!hasRange || e.target.value === '') return;
       const lo = Number(order.ref_low), hi = Number(order.ref_high), span = hi - lo;
       const flag = v < lo - span || v > hi + span ? 'Critical' : v < lo ? 'Low' : v > hi ? 'High' : 'Normal';
-      preview.replaceChildren(`Reference ${lo}–${hi} ${order.unit || ''} → will be flagged `, h('b', null, flag));
+      preview.replaceChildren(`Reference ${lo}-${hi} ${order.unit || ''}, will be flagged `, h('b', null, flag));
     },
   });
   const body = h('div', { class: 'stack' },

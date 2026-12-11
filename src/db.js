@@ -44,5 +44,5 @@ async function query(text, params) {
   }
 }
 
-// All tables live in the "ledger" schema — always write ledger.<table> in queries.
+// All tables live in the "ledger" schema, so always write ledger.<table> in queries.
 module.exports = { pool, query };

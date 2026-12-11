@@ -1,5 +1,5 @@
 -- =====================================================================
--- Centralized Patient Health Secured Ledger — PostgreSQL schema
+-- Centralized Patient Health Secured Ledger: PostgreSQL schema
 -- 21 tables. Safe to re-run: drops and recreates everything.
 -- =====================================================================
 

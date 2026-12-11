@@ -109,7 +109,7 @@ function renderLogin() {
     e.preventDefault();
     err.textContent = '';
     btn.disabled = true;
-    btn.textContent = 'Signing in…';
+    btn.textContent = 'Signing in...';
     try {
       const { user } = await api('/auth/login', { method: 'POST', body: { email: email.value, password: pass.value }, silent401: true });
       App.user = user;
@@ -130,7 +130,7 @@ function renderLogin() {
         h('div', { class: 'brand' }, brandMark(), h('div', null, 'Health Ledger', h('small', null, 'Secured · Centralized'))),
         h('div', { style: { marginTop: '64px' } },
           h('h1', null, 'One secure record for every patient, across every hospital.'),
-          h('p', { class: 'lead' }, 'Doctors, labs and nurses see only what the patient has consented to — and every access is written to a tamper-evident ledger.'),
+          h('p', { class: 'lead' }, 'Doctors, labs and nurses see only what the patient has consented to, and every access is written to a tamper-evident ledger.'),
           h('div', { class: 'login-points' },
             point('shield', 'Consent-first access', 'Purpose, scope and expiry on every permission.'),
             point('chain', 'Hash-chained audit ledger', 'Any edit to history breaks the chain and is detected.'),
@@ -165,14 +165,14 @@ function buildShell() {
   }
 
   const ledger = h('button', { class: 'ledger-pill', type: 'button', onclick: () => showLedger() },
-    h('span', { class: 'dot' }), h('div', null, h('b', null, 'Ledger'), h('span', null, 'Checking integrity…')));
+    h('span', { class: 'dot' }), h('div', null, h('b', null, 'Ledger'), h('span', null, 'Checking integrity...')));
 
   const titleEl = h('h1', null, '');
   const crumbsEl = h('div', { class: 'crumbs' });
   const search = ['Patient'].includes(u.role) ? null : h('form', {
     class: 'search', role: 'search',
     onsubmit: (e) => { e.preventDefault(); const q = e.target.q.value.trim(); location.hash = `#/patients${q ? `?q=${encodeURIComponent(q)}` : ''}`; },
-  }, icon('search', 16), h('input', { name: 'q', placeholder: 'Search patients by name, ID or phone…', 'aria-label': 'Search patients' }));
+  }, icon('search', 16), h('input', { name: 'q', placeholder: 'Search patients by name, ID or phone...', 'aria-label': 'Search patients' }));
 
   const content = h('main', { class: 'content', id: 'content', tabindex: -1 });
   const el = h('div', { class: 'shell' },
@@ -200,7 +200,7 @@ async function checkLedger() {
     ledger.className = `ledger-pill ${ledgerState.intact ? 'ok' : 'bad'}`;
     ledger.querySelector('div').replaceChildren(
       h('b', null, ledgerState.intact ? 'Ledger verified' : 'Ledger tampered!'),
-      h('span', null, `${ledgerState.total} entries · ${ledgerState.head_hash?.slice(0, 10) || '—'}`));
+      h('span', null, `${ledgerState.total} entries · ${ledgerState.head_hash?.slice(0, 10) || '-'}`));
   } catch { /* shown as unknown */ }
 }
 
@@ -215,7 +215,7 @@ async function showLedger() {
       h('div', { class: 'vi' }, icon(st.intact ? 'shield' : 'alert', 22)),
       h('div', null, h('b', null, st.intact ? 'All entries verified' : `Chain broken at entry #${st.first_broken_id}`),
         h('div', { class: 'small muted' }, `${st.total ?? '?'} entries checked ${fmtDateTime(st.checked_at)}`),
-        h('div', { class: 'mono muted', style: { marginTop: '6px', wordBreak: 'break-all' } }, `Head: ${st.head_hash || '—'}`))),
+        h('div', { class: 'mono muted', style: { marginTop: '6px', wordBreak: 'break-all' } }, `Head: ${st.head_hash || '-'}`))),
     cancelLabel: 'Close',
   });
 }

@@ -19,9 +19,9 @@ export async function render({ query, refresh }) {
   const banner = h('div', { class: `verify-banner ${verify.intact ? 'ok' : 'bad'}` },
     h('div', { class: 'vi' }, icon(verify.intact ? 'shield' : 'alert', 24)),
     h('div', { style: { flex: 1, minWidth: 0 } },
-      h('b', { style: { fontSize: '15px' } }, verify.intact ? 'Ledger intact — every entry verified' : `Tampering detected at entry #${verify.first_broken_id}`),
+      h('b', { style: { fontSize: '15px' } }, verify.intact ? 'Ledger intact, every entry verified' : `Tampering detected at entry #${verify.first_broken_id}`),
       h('div', { class: 'small muted' }, `${verify.total} entries re-hashed with SHA-256 · checked ${timeAgo(verify.checked_at)}`),
-      h('div', { class: 'mono muted', style: { wordBreak: 'break-all', marginTop: '4px' } }, `Head hash ${verify.head_hash || '—'}`)),
+      h('div', { class: 'mono muted', style: { wordBreak: 'break-all', marginTop: '4px' } }, `Head hash ${verify.head_hash || '-'}`)),
     h('button', { class: 'btn', onclick: async (e) => {
       e.currentTarget.disabled = true;
       await checkLedger();
@@ -36,8 +36,8 @@ export async function render({ query, refresh }) {
     chain.append(h('div', { class: 'block' },
       h('div', { class: 'bh' }, h('b', null, `#${e.log_id}`), badge(e.action, ACTION_KIND[e.action] ?? '')),
       h('div', { class: 'small' }, e.actor_name || 'System', h('span', { class: 'muted' }, ` · ${timeAgo(e.logged_at)}`)),
-      h('div', { class: 'hash' }, h('span', { class: 'muted' }, 'prev '), e.prev_hash.slice(0, 16), '…'),
-      h('div', { class: 'hash' }, h('span', { class: 'muted' }, 'hash '), h('b', { style: { color: 'var(--brand-ink)' } }, e.row_hash.slice(0, 16)), '…')));
+      h('div', { class: 'hash' }, h('span', { class: 'muted' }, 'prev '), e.prev_hash.slice(0, 16), '...'),
+      h('div', { class: 'hash' }, h('span', { class: 'muted' }, 'hash '), h('b', { style: { color: 'var(--brand-ink)' } }, e.row_hash.slice(0, 16)), '...')));
   });
 
   const actions = ['', 'VIEW', 'CREATE', 'BREAK_GLASS', 'CONSENT_REQUEST', 'CONSENT_APPROVE', 'CONSENT_GRANT', 'CONSENT_REVOKE', 'LOGIN'];
@@ -53,13 +53,13 @@ export async function render({ query, refresh }) {
       h('td', null, h('b', null, e.actor_name || 'System'), h('div', { class: 'small muted' }, e.actor_role || '')),
       h('td', null, badge(e.action.replace(/_/g, ' '), ACTION_KIND[e.action] ?? '', e.action === 'BREAK_GLASS' ? 'siren' : null),
         e.success ? null : badge('failed', 'crit'), e.purpose ? h('div', { class: 'small muted' }, `via ${e.purpose}`) : null),
-      h('td', null, e.patient_code ? h('span', { class: 'code-chip' }, e.patient_code) : h('span', { class: 'muted' }, '—')),
-      h('td', { class: 'small muted' }, e.resource, e.action === 'BREAK_GLASS' && e.resource_id ? h('div', { style: { color: 'var(--crit-ink)' } }, `“${e.resource_id}”`) : null),
+      h('td', null, e.patient_code ? h('span', { class: 'code-chip' }, e.patient_code) : h('span', { class: 'muted' }, '-')),
+      h('td', { class: 'small muted' }, e.resource, e.action === 'BREAK_GLASS' && e.resource_id ? h('div', { style: { color: 'var(--crit-ink)' } }, `"${e.resource_id}"`) : null),
       h('td', null, h('span', { class: 'mono muted', title: e.row_hash }, e.row_hash.slice(0, 12))))))))
     : emptyState('chain', 'No entries for this filter');
 
   return h('div', { class: 'stack', style: { gap: '20px' } },
     banner,
-    card({ title: 'Latest blocks', sub: 'Each block stores the hash of the one before it — change any past entry and every later hash stops matching.', body: chain }),
+    card({ title: 'Latest blocks', sub: 'Each block stores the hash of the one before it. Change any past entry and every later hash stops matching.', body: chain }),
     card({ title: 'Access log', sub: 'Append-only · UPDATE and DELETE are blocked in the database', actions: filter, body: table, bodyCls: entries.length ? null : 'card-body' }));
 }

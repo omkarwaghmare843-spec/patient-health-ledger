@@ -103,7 +103,8 @@ async function loadRecord(patientId, scopes) {
       LEFT JOIN ledger.lab_results r ON r.lab_order_id = o.lab_order_id
       WHERE o.patient_id = $1 ORDER BY o.ordered_at DESC`),
     !has('DOCUMENTS') ? none : q(`
-      SELECT d.document_id, d.doc_type, d.title, d.mime_type, d.size_bytes, d.uploaded_at, u.full_name AS uploaded_by
+      SELECT d.document_id, d.doc_type, d.title, d.mime_type, d.size_bytes, d.sha256, d.uploaded_at,
+             (d.content IS NOT NULL) AS has_file, u.full_name AS uploaded_by
       FROM ledger.medical_documents d LEFT JOIN ledger.users u ON u.user_id = d.uploaded_by
       WHERE d.patient_id = $1 ORDER BY d.uploaded_at DESC`),
   ]);

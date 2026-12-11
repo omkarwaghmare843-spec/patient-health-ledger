@@ -465,3 +465,5 @@ dialog.modal[open] { animation: pop .16s ease-out; }
 
 /* Grid/flex children must be allowed to shrink so wide tables and charts scroll inside their card. */
 .content > *, .stack > *, .grid > *, .card { min-width: 0; }
+
+@media (max-width: 560px) { .list-row { flex-wrap: wrap; } .list-row .grow { flex-basis: calc(100% - 60px); } }

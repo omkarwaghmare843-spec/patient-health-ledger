@@ -211,12 +211,22 @@ export async function render({ params, user, refresh, self = false }) {
 
   function documents() {
     if (!has('DOCUMENTS')) return card({ body: locked('DOCUMENTS') });
-    return card({ title: 'Documents & imaging', sub: 'X-ray, MRI, CT and reports', bodyCls: null,
+    const canUpload = access.self || clinical;
+    const upload = canUpload ? h('button', { class: 'btn sm primary', onclick: after(() => forms.uploadDocument(id)) }, icon('plus', 14), 'Upload') : null;
+    const fileUrl = (d, dl) => `/api/patients/${id}/documents/${d.document_id}${dl ? '?download=1' : ''}`;
+    const size = (n) => n == null ? '' : n < 1024 * 1024 ? ` · ${Math.max(1, Math.round(n / 1024))} KB` : ` · ${(n / 1024 / 1024).toFixed(1)} MB`;
+    return card({ title: 'Documents & imaging', sub: 'X-ray, MRI, CT and reports', actions: upload, bodyCls: null,
       body: record.documents.length ? h('div', { class: 'list', style: { marginTop: '12px' } }, record.documents.map((d) =>
         h('div', { class: 'list-row' }, h('span', { class: 'tile-ic' }, icon('file', 16)),
-          h('div', { class: 'grow' }, h('b', null, d.title), h('div', { class: 'small muted' }, `${d.doc_type} · uploaded ${fmtDate(d.uploaded_at)}${d.uploaded_by ? ` by ${d.uploaded_by}` : ''}`)),
-          badge(d.doc_type, 'accent'))))
-        : emptyState('file', 'No documents yet') });
+          h('div', { class: 'grow' }, h('b', null, d.title),
+            h('div', { class: 'small muted' }, `${d.doc_type}${size(d.size_bytes)} · uploaded ${fmtDate(d.uploaded_at)}${d.uploaded_by ? ` by ${d.uploaded_by}` : ''}`),
+            d.sha256 ? h('div', { class: 'small muted', title: `SHA-256 ${d.sha256}` }, `SHA-256 ${d.sha256.slice(0, 16)}...`) : null),
+          d.has_file
+            ? h('div', { class: 'row', style: { gap: '6px' } },
+              h('a', { class: 'btn sm', href: fileUrl(d), target: '_blank', rel: 'noopener' }, icon('eye', 14), 'Open'),
+              h('a', { class: 'btn sm ghost', href: fileUrl(d, true) }, 'Download'))
+            : badge('No file', 'outline'))))
+        : emptyState('file', 'No documents yet', canUpload ? 'Upload X-rays, scans or PDF reports.' : null) });
   }
 
   // ---------- Tabs ----------

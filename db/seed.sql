@@ -116,10 +116,10 @@ INSERT INTO lab_results (lab_order_id, patient_id, value_numeric, value_text, fl
  ('60000000-0000-0000-0000-000000000002', 'f0000000-0000-0000-0000-000000000002', 7.8, NULL, 'High', 'Poor glycaemic control', 'e0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000001'),
  ('60000000-0000-0000-0000-000000000003', 'f0000000-0000-0000-0000-000000000002', NULL, 'No active lung lesion', 'Normal', NULL, 'e0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000001');
 
--- 19. medical_documents (storage_path points into the private storage bucket; file uploaded later)
-INSERT INTO medical_documents (patient_id, encounter_id, lab_order_id, doc_type, title, storage_path, mime_type, uploaded_by) VALUES
+-- 19. medical_documents (db/migrate.js attaches a small demo PDF to rows without a file)
+INSERT INTO medical_documents (patient_id, encounter_id, lab_order_id, doc_type, title, uploaded_by) VALUES
  ('f0000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000001', '60000000-0000-0000-0000-000000000003',
-  'X-Ray', 'Chest X-Ray PA view', 'patients/f0000000-0000-0000-0000-000000000002/xray-chest-demo.jpg', 'image/jpeg', 'c0000000-0000-0000-0000-000000000004');
+  'X-Ray', 'Chest X-Ray PA view', 'c0000000-0000-0000-0000-000000000004');
 
 -- 20. consents
 INSERT INTO consents (patient_id, granted_to_user, granted_to_hospital, purpose, scope, status, valid_from, expires_at) VALUES

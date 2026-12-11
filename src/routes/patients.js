@@ -1,4 +1,5 @@
 // Patient search, registration, full record (consent-gated) and clinical write actions.
+const crypto = require('crypto');
 const express = require('express');
 const db = require('../db');
 const { wrap, HttpError, requireUuid, isUuid, str, num, oneOf } = require('../lib/http');
@@ -274,6 +275,68 @@ router.post('/:id/history', requireRole('Doctor'), wrap(async (req, res) => {
   ]);
   await logAccess(req, { patientId, action: 'CREATE', resource: 'medical_history', resourceId: rows[0].history_id });
   res.status(201).json(rows[0]);
+}));
+
+// ---- Documents: X-ray, MRI, CT, PDF reports (file bytes stored in the database) --------
+const DOC_TYPES = ['X-Ray', 'MRI', 'CT', 'Ultrasound', 'Lab Report', 'Discharge Summary', 'Prescription', 'Other'];
+const MAX_FILE = 3 * 1024 * 1024;
+const FILE_KINDS = [
+  { mime: 'application/pdf', ext: 'pdf', test: (b) => b.subarray(0, 5).toString('latin1') === '%PDF-' },
+  { mime: 'image/png', ext: 'png', test: (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) },
+  { mime: 'image/jpeg', ext: 'jpg', test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  { mime: 'image/webp', ext: 'webp', test: (b) => b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP' },
+];
+
+// Upload: clinical staff with DOCUMENTS consent, or the patient on their own record.
+router.post('/:id/documents', requireRole(...CLINICAL, 'Patient'), wrap(async (req, res) => {
+  const patientId = requireUuid(req.params.id, 'patient id');
+  await requireScope(req.user, patientId, 'DOCUMENTS');
+  const b = req.body || {};
+  const title = str(b.title, 'Title', { required: true, max: 150 });
+  const docType = oneOf(b.doc_type, 'Type', DOC_TYPES, { required: true });
+  if (typeof b.file_base64 !== 'string' || !b.file_base64) throw new HttpError(400, 'Choose a file to upload');
+  const file = Buffer.from(b.file_base64, 'base64');
+  if (!file.length) throw new HttpError(400, 'The file is empty');
+  if (file.length > MAX_FILE) throw new HttpError(413, 'File is too large (max 3 MB)');
+  // Trust the file's own bytes, not the name or the browser's type.
+  const kind = FILE_KINDS.find((k) => k.test(file));
+  if (!kind) throw new HttpError(415, 'Only PDF, JPEG, PNG or WebP files are allowed');
+  const sha256 = crypto.createHash('sha256').update(file).digest('hex');
+
+  const { rows } = await db.query(`
+    INSERT INTO ledger.medical_documents (patient_id, doc_type, title, content, mime_type, size_bytes, sha256, uploaded_by)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING document_id`,
+    [patientId, docType, title, file, kind.mime, file.length, sha256, req.user.user_id]);
+  await logAccess(req, { patientId, action: 'CREATE', resource: 'medical_documents', resourceId: rows[0].document_id });
+  res.status(201).json({ document_id: rows[0].document_id, sha256 });
+}));
+
+// Open or download one file. Every access is written to the ledger.
+router.get('/:id/documents/:docId', requireRole(...CLINICAL, 'Patient'), wrap(async (req, res) => {
+  const patientId = requireUuid(req.params.id, 'patient id');
+  const docId = requireUuid(req.params.docId, 'document id');
+  const access = await requireScope(req.user, patientId, 'DOCUMENTS');
+  const { rows } = await db.query(`
+    SELECT title, content, mime_type, sha256 FROM ledger.medical_documents
+    WHERE document_id = $1 AND patient_id = $2`, [docId, patientId]);
+  const doc = rows[0];
+  if (!doc) throw new HttpError(404, 'Document not found');
+  if (!doc.content) throw new HttpError(404, 'No file is stored for this document');
+  const kind = FILE_KINDS.find((k) => k.mime === doc.mime_type);
+  if (!kind) throw new HttpError(415, 'Unsupported file type');
+
+  const download = req.query.download === '1';
+  await logAccess(req, {
+    patientId, action: download ? 'DOWNLOAD' : 'VIEW', resource: 'medical_documents',
+    resourceId: docId, consentId: access.consentId,
+  });
+  const name = (doc.title.replace(/[^A-Za-z0-9 _.-]/g, '').trim().replace(/\s+/g, '-') || 'document') + '.' + kind.ext;
+  res.setHeader('Content-Type', kind.mime);
+  res.setHeader('Content-Length', doc.content.length);
+  res.setHeader('Content-Disposition', `${download ? 'attachment' : 'inline'}; filename="${name}"`);
+  res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; object-src 'self'; frame-ancestors 'none'");
+  if (doc.sha256) res.setHeader('X-Content-SHA256', doc.sha256);
+  res.end(doc.content);
 }));
 
 module.exports = router;

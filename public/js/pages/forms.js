@@ -218,6 +218,45 @@ export function addHistory(patientId) {
   });
 }
 
+// ---------- Upload document ----------
+const MAX_FILE = 3 * 1024 * 1024;
+const readBase64 = (file) => new Promise((resolve, reject) => {
+  const r = new FileReader();
+  r.onload = () => resolve(String(r.result).split(',')[1] || '');
+  r.onerror = () => reject(new Error('Could not read the file'));
+  r.readAsDataURL(file);
+});
+
+export function uploadDocument(patientId) {
+  // No name attribute: formData() skips it and the bytes are sent separately.
+  const file = h('input', { class: 'input', type: 'file', accept: '.pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp', required: true });
+  const title = input('title', { required: true, maxlength: 150, placeholder: 'Chest X-ray report' });
+  const info = h('div', { class: 'small muted' });
+  file.addEventListener('change', () => {
+    const f = file.files[0];
+    info.textContent = f ? `${f.name}, ${(f.size / 1024 / 1024).toFixed(2)} MB` : '';
+    if (f && !title.value) title.value = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 150);
+  });
+  return modal({
+    title: 'Upload document',
+    subtitle: 'PDF or image (JPEG, PNG, WebP), up to 3 MB. The upload is recorded in the access ledger.',
+    submitLabel: 'Upload',
+    body: h('div', { class: 'form-grid' },
+      field('File', h('div', { class: 'stack', style: { gap: '6px' } }, file, info), null, 'full'),
+      field('Title', title, null, 'full'),
+      field('Type', select('doc_type', ['X-Ray', 'MRI', 'CT', 'Ultrasound', 'Lab Report', 'Discharge Summary', 'Prescription', 'Other'], { value: 'Lab Report' }), null, 'full')),
+    onSubmit: async (form) => {
+      const f = file.files[0];
+      if (!f) throw new Error('Choose a file to upload');
+      if (f.size > MAX_FILE) throw new Error('File is too large (max 3 MB)');
+      const body = { ...formData(form), file_base64: await readBase64(f) };
+      await api(`/patients/${patientId}/documents`, { method: 'POST', body });
+      toast('Document uploaded');
+      return true;
+    },
+  });
+}
+
 // ---------- Consent request & emergency access ----------
 export function scopeChecks(name = 'scope', checked = ['ALL']) {
   return h('div', { class: 'grid g-3', style: { gap: '8px' } }, Object.entries(SCOPE_LABELS).map(([k, l]) =>

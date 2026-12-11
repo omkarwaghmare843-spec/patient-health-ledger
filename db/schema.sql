@@ -264,7 +264,7 @@ CREATE TABLE lab_results (
   resulted_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- 19. medical_documents: X-ray, MRI, CT, PDF reports (file lives in object storage)
+-- 19. medical_documents: X-ray, MRI, CT, PDF reports
 CREATE TABLE medical_documents (
   document_id    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   patient_id     UUID NOT NULL REFERENCES patients(patient_id) ON DELETE CASCADE,
@@ -272,8 +272,9 @@ CREATE TABLE medical_documents (
   lab_order_id   UUID REFERENCES lab_orders(lab_order_id),
   doc_type       TEXT NOT NULL CHECK (doc_type IN ('X-Ray','MRI','CT','Ultrasound','Lab Report','Discharge Summary','Prescription','Other')),
   title          TEXT NOT NULL,
-  storage_path   TEXT NOT NULL,            -- path inside the private storage bucket
-  mime_type      TEXT,
+  content        BYTEA CHECK (octet_length(content) <= 3145728),  -- the file itself (max 3 MB)
+  storage_path   TEXT,                     -- for a future move to object storage; unused while files live in content
+  mime_type      TEXT CHECK (mime_type IN ('application/pdf','image/jpeg','image/png','image/webp')),
   size_bytes     BIGINT,
   sha256         TEXT,                     -- integrity check of the file
   uploaded_by    UUID REFERENCES users(user_id),

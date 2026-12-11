@@ -19,6 +19,8 @@ app.use((_req, res, next) => {
   next();
 });
 
+// Document uploads arrive as base64 JSON (3 MB file -> about 4 MB); Vercel caps requests at 4.5 MB.
+app.use('/api/patients/:id/documents', express.json({ limit: '4.4mb' }));
 app.use(express.json({ limit: '100kb' }));
 
 // API responses carry patient data: never cache them.
@@ -57,6 +59,7 @@ app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['htm
 // eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON body' });
+  if (err.type === 'entity.too.large') return res.status(413).json({ error: 'File is too large (max 3 MB)' });
   if (err instanceof HttpError) return res.status(err.status).json({ error: err.message });
   if (err.code === '23505') return res.status(409).json({ error: 'That record already exists' });
   if (err.code === '23503') return res.status(400).json({ error: 'A referenced record does not exist' });

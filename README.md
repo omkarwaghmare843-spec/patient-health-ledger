@@ -19,6 +19,7 @@ A web platform for managing patient health records across hospitals. Patients co
 **Security model**
 - **Consent-gated sections.** History, visits, prescriptions, labs and documents are each released only if a valid consent covers them. The consent must be granted to the user or their hospital, have status Granted, and not be expired.
 - **Tamper-evident ledger.** `ledger.access_logs` is append-only (UPDATE/DELETE blocked by a trigger). Each row stores the SHA-256 of the previous row, and `ledger.verify_access_logs()` re-hashes the whole chain.
+- **Documents.** X-rays, scans and PDF reports (PDF, JPEG, PNG or WebP, up to 3 MB) are stored in `ledger.medical_documents` with a SHA-256 hash. The server checks each file's real type from its bytes. Doctors, nurses and lab staff can upload them when the patient's consent covers documents, and patients can upload to their own record. Every view, download and upload is written to the ledger.
 - **Sessions.** Login uses an httpOnly, SameSite=Strict cookie (JWT, 8 h). Passwords are bcrypt-hashed. Repeated failed logins are rate-limited.
 - **Database schema is private.** Tables live in a private `ledger` schema that isn't exposed to Supabase's public REST API.
 
